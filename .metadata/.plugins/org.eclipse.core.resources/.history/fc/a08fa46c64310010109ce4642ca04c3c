@@ -1,0 +1,113 @@
+package vue;
+
+import javax.swing.*;
+import dao.ArticleDAOImp;
+import metier.Article;
+
+public class InterfaceEntreeStock extends javax.swing.JFrame {
+
+    private ArticleDAOImp articleDAO = new ArticleDAOImp();
+
+    public InterfaceEntreeStock() {
+        initComponents();
+    }
+
+    @SuppressWarnings("unchecked")
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel(); // 🔧 Ajout pour le prix
+
+        txtCodeArticle = new javax.swing.JTextField();
+        txtNom = new javax.swing.JTextField();
+        txtCodeCategorie = new javax.swing.JTextField();
+        txtQuantite = new javax.swing.JTextField();
+        txtPrix = new javax.swing.JTextField(); // 🔧 Ajout pour le prix
+
+        jButton1 = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Entrée en Stock");
+        setLayout(null);
+        setSize(400, 350);
+        setLocationRelativeTo(null);
+
+        jLabel1.setText("Code Article:");
+        jLabel1.setBounds(30, 30, 100, 20);
+        add(jLabel1);
+
+        jLabel2.setText("Nom:");
+        jLabel2.setBounds(30, 60, 100, 20);
+        add(jLabel2);
+
+        jLabel3.setText("Code Catégorie:");
+        jLabel3.setBounds(30, 90, 100, 20);
+        add(jLabel3);
+
+        jLabel4.setText("Quantité:");
+        jLabel4.setBounds(30, 120, 100, 20);
+        add(jLabel4);
+
+        jLabel5.setText("Prix:");
+        jLabel5.setBounds(30, 150, 100, 20);
+        add(jLabel5); // 🔧 Ajouté pour afficher le label Prix
+
+        txtCodeArticle.setBounds(140, 30, 200, 20);
+        add(txtCodeArticle);
+
+        txtNom.setBounds(140, 60, 200, 20);
+        add(txtNom);
+
+        txtCodeCategorie.setBounds(140, 90, 200, 20);
+        add(txtCodeCategorie);
+
+        txtQuantite.setBounds(140, 120, 200, 20);
+        add(txtQuantite);
+
+        txtPrix.setBounds(140, 150, 200, 20);
+        add(txtPrix); // 🔧 Ajouté pour entrer le prix
+
+        jButton1.setText("Entrer en stock");
+        jButton1.setBounds(140, 190, 160, 30);
+        add(jButton1);
+
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+    }
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        try {
+            int codeArticle = Integer.parseInt(txtCodeArticle.getText().trim());
+            String nom = txtNom.getText().trim();
+            int codeCategorie = Integer.parseInt(txtCodeCategorie.getText().trim());
+            int quantite = Integer.parseInt(txtQuantite.getText().trim());
+            double prix = Double.parseDouble(txtPrix.getText().trim());
+
+            Article article = new Article(codeArticle, nom, codeCategorie, quantite, prix);
+
+            articleDAO.update(article);
+
+            JOptionPane.showMessageDialog(this, "Article mis à jour avec succès !");
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Veuillez entrer des valeurs numériques valides.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erreur lors de la mise à jour de l'article.");
+        }
+    }
+
+    // Variables Swing
+    private javax.swing.JLabel jLabel1, jLabel2, jLabel3, jLabel4, jLabel5;
+    private javax.swing.JTextField txtCodeArticle, txtNom, txtCodeCategorie, txtQuantite, txtPrix;
+    private javax.swing.JButton jButton1;
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new InterfaceEntreeStock().setVisible(true));
+    }
+}

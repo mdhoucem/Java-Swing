@@ -1,0 +1,145 @@
+package vue;
+
+import java.awt.EventQueue;
+
+import javax.swing.JFrame;
+
+
+import java.sql.*;
+
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+import metier.*;
+import dao.*;
+import javax.swing.JTable;
+import java.awt.Font;
+import java.awt.Color;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.event.*;
+import java.sql.*;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+
+
+public class InterfaceEntreeStock extends javax.swing.JFrame {
+
+    private JTextField txtCodeArticle;
+    private JTextField txtNom;
+    private JTextField txtPrix;
+    private JTextField txtQuantite;
+    private JTextField txtFournisseur;
+    private JButton btnAjouter;
+
+    public InterfaceEntreeStock() {
+        setTitle("Entrée en Stock");
+        setSize(500, 400);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(null);
+
+        JLabel lblCode = new JLabel("Code Article:");
+        lblCode.setBounds(30, 30, 100, 25);
+        add(lblCode);
+
+        txtCodeArticle = new JTextField();
+        txtCodeArticle.setBounds(150, 30, 200, 25);
+        add(txtCodeArticle);
+
+        JLabel lblNom = new JLabel("Nom:");
+        lblNom.setBounds(30, 70, 100, 25);
+        add(lblNom);
+
+        txtNom = new JTextField();
+        txtNom.setBounds(150, 70, 200, 25);
+        add(txtNom);
+
+        JLabel lblPrix = new JLabel("Prix:");
+        lblPrix.setBounds(30, 110, 100, 25);
+        add(lblPrix);
+
+        txtPrix = new JTextField();
+        txtPrix.setBounds(150, 110, 200, 25);
+        add(txtPrix);
+
+        JLabel lblQuantite = new JLabel("Quantité à ajouter:");
+        lblQuantite.setBounds(30, 150, 120, 25);
+        add(lblQuantite);
+
+        txtQuantite = new JTextField();
+        txtQuantite.setBounds(150, 150, 200, 25);
+        add(txtQuantite);
+
+        JLabel lblFournisseur = new JLabel("Fournisseur:");
+        lblFournisseur.setBounds(30, 190, 100, 25);
+        add(lblFournisseur);
+
+        txtFournisseur = new JTextField();
+        txtFournisseur.setBounds(150, 190, 200, 25);
+        add(txtFournisseur);
+
+        btnAjouter = new JButton("Ajouter au stock");
+        btnAjouter.setBounds(150, 240, 200, 30);
+        add(btnAjouter);
+
+        // Action du bouton
+        btnAjouter.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    String codeArticleText = txtCodeArticle.getText();
+                    String nom = txtNom.getText();
+                    String prixText = txtPrix.getText();
+                    String quantiteText = txtQuantite.getText();
+                    String fournisseur = txtFournisseur.getText();
+
+                    if (codeArticleText.isEmpty() || nom.isEmpty() || prixText.isEmpty() || quantiteText.isEmpty() || fournisseur.isEmpty()) {
+                        JOptionPane.showMessageDialog(null, "Tous les champs doivent être remplis.");
+                        return;
+                    }
+
+                    int codeArticle = Integer.parseInt(codeArticleText);
+                    double prix = Double.parseDouble(prixText);
+                    int quantiteAjoutee = Integer.parseInt(quantiteText);
+
+                    // Utilisation de ArticleDAOImp pour la mise à jour
+                    ArticleDAOImp dao = new ArticleDAOImp();
+                    Article article = dao.getById(codeArticle);
+
+                    if (article != null) {
+                        // Mise à jour de l'article avec les nouvelles données
+                        article.setNom(nom);
+                        article.setPrix(prix);
+                        article.setQuantite(article.getQuantite() + quantiteAjoutee);  // Ajouter la quantité au stock existant
+                        article.setCodeCategorie(article.getCodeCategorie());  // Garder la catégorie inchangée
+
+                        // Mise à jour de l'article dans la base de données
+                        dao.update(article);
+
+                        JOptionPane.showMessageDialog(null, "Stock mis à jour avec succès !");
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Article non trouvé.");
+                    }
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(null, "Veuillez entrer des valeurs valides dans les champs numériques.");
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(null, "Erreur : " + ex.getMessage());
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new InterfaceEntreeStock().setVisible(true);
+        });
+    }
+}
+	

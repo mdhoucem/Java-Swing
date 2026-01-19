@@ -1,0 +1,181 @@
+package vue;
+import dao.*;
+
+import metier.*;
+import java.awt.HeadlessException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+
+
+
+public class InterfaceCommandeClient extends javax.swing.JFrame {
+
+    private DefaultTableModel tableModel;
+    private ArticleDAOImp articleDAO = new ArticleDAOImp();
+
+    public InterfaceCommandeClient() {
+        initComponents();
+        setLocationRelativeTo(null);
+        tableModel = (DefaultTableModel) jTable1.getModel();
+    }
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        int codeCommande;
+        int codeArticle;
+        double Qte;
+        Connection connection = null;
+
+        try {
+            codeCommande = Integer.parseInt(jTextField1.getText());
+            codeArticle = Integer.parseInt(jTextField6.getText());
+            Qte = Double.parseDouble(jTextField4.getText());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Veuillez entrer des valeurs numériques valides.", "Erreur de Format", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+
+        try {
+            connection = SingletonConnection.getInstance();
+
+            PreparedStatement stmtArticle = connection.prepareStatement("SELECT codeArticle FROM Article WHERE codeArticle = ?");
+            stmtArticle.setInt(1, codeArticle);
+            ResultSet rs1 = stmtArticle.executeQuery();
+
+            if (!rs1.next()) {
+                JOptionPane.showMessageDialog(null, "L'identifiant de l'article n'existe pas.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            PreparedStatement stmtLigneCommande = connection.prepareStatement("SELECT * FROM LigneCommande WHERE codeCommande = ? AND codeArticle = ?");
+            stmtLigneCommande.setInt(1, codeCommande);
+            stmtLigneCommande.setInt(2, codeArticle);
+            ResultSet rs2 = stmtLigneCommande.executeQuery();
+
+            if (rs2.next()) {
+                JOptionPane.showMessageDialog(null, "La commande et l'article existent déjà dans la ligne de commande.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            connection.setAutoCommit(false);
+            Date dateAchat = dateFormat.parse(jTextField2.getText());
+
+            PreparedStatement insertStmt = connection.prepareStatement("INSERT INTO LigneCommande (codeCommande, codeArticle, Qte, Date) VALUES (?, ?, ?, ?)");
+            insertStmt.setInt(1, codeCommande);
+            insertStmt.setInt(2, codeArticle);
+            insertStmt.setDouble(3, Qte);
+            insertStmt.setDate(4, new java.sql.Date(dateAchat.getTime()));
+            insertStmt.executeUpdate();
+
+            connection.commit();
+
+            jTextField4.setText("");
+            jTextField6.setText("");
+            JOptionPane.showMessageDialog(null, "Ajout d'article dans la ligne de commande avec succès.", "Succès", JOptionPane.INFORMATION_MESSAGE);
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur SQL : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
+            try {
+                if (connection != null) {
+                    connection.rollback();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Erreur lors du rollback : " + ex.getMessage());
+            }
+        } catch (ParseException e) {
+            JOptionPane.showMessageDialog(null, "Format de date invalide. Utilisez jj/mm/aaaa.", "Erreur", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.setAutoCommit(true);
+                }
+            } catch (SQLException ex) {
+                System.out.println("Erreur rétablissement autocommit : " + ex.getMessage());
+            }
+        }
+    }
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {
+        this.dispose();
+        InterfaceLigneCommande rs = new InterfaceLigneCommande();
+        rs.setVisible(true);
+    }
+
+    private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {
+        int i = jTable1.getSelectedRow();
+        jTextField1.setText(tableModel.getValueAt(i, 0).toString());
+        jTextField2.setText(tableModel.getValueAt(i, 1).toString());
+        jTextField4.setText(tableModel.getValueAt(i, 2).toString());
+        jTextField7.setText(tableModel.getValueAt(i, 3).toString());
+    }
+
+    private void jTable2MouseClicked(java.awt.event.MouseEvent evt) {
+        int i = jTable2.getSelectedRow();
+        jTextField1.setText(jTable2.getValueAt(i, 0).toString());
+        jTextField2.setText(jTable2.getValueAt(i, 1).toString());
+        jTextField4.setText(jTable2.getValueAt(i, 2).toString());
+    }
+
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {
+        if (jTextField1.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Veuillez entrer l'ID de l'article.", "Champ requis", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int articleId;
+        try {
+            articleId = Integer.parseInt(jTextField1.getText());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "ID d'article invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Article article = articleDAO.getById(articleId);
+
+        if (article != null) {
+            DefaultTableModel model = (DefaultTableModel) jTable2.getModel();
+            model.setRowCount(0);
+            model.addRow(new Object[]{article.getCodeArticle(), article.getCodeCategorie(), article.getNom(), article.getQuantite()});
+        } else {
+            JOptionPane.showMessageDialog(this, "Article introuvable.", "Erreur", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {
+        List<Article> articles = articleDAO.getAll();
+        DefaultTableModel model = (DefaultTableModel) jTable2.getModel();
+        model.setRowCount(0);
+
+        if (articles.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Aucun article trouvé.", "Information", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        for (Article article : articles) {
+            model.addRow(new Object[]{article.getCodeArticle(), article.getNom(), article.getCodeCategorie(), article.getQuantite()});
+        }
+    }
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new InterfaceCommandeClient().setVisible(true));
+    }
+
+    // Déclarations des composants Swing à compléter selon votre GUI Builder
+    private javax.swing.JButton jButton1, jButton8, jButton9, jButton10;
+    private javax.swing.JTable jTable1, jTable2;
+    private javax.swing.JTextField jTextField1, jTextField2, jTextField4, jTextField6, jTextField7;
+    // Autres composants comme JPanel, JLabel, JScrollPane à ajouter selon la GUI
+}

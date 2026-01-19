@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<list key="installedFeatures">
+		<item value="com.essiembre.eclipse.rbe:1.0.6"/>
+		<item value="org.eclipse.egit:7.2.0.202503040940-r"/>
+		<item value="org.eclipse.emf.common:2.35.0.v20250401-0947"/>
+		<item value="org.eclipse.emf.ecore:2.40.0.v20250401-0947"/>
+		<item value="org.eclipse.epp.mpc:1.12.0.v20250130-1529"/>
+		<item value="org.eclipse.fx.ide.css.feature:3.8.0.202204150904"/>
+		<item value="org.eclipse.help:2.3.2100.v20250228-0140"/>
+		<item value="org.eclipse.jgit.gpg.bc:7.2.0.202503040940-r"/>
+		<item value="org.eclipse.jgit.http.apache:7.2.0.202503040940-r"/>
+		<item value="org.eclipse.jgit.ssh.apache:7.2.0.202503040940-r"/>
+		<item value="org.eclipse.jgit:7.2.0.202503040940-r"/>
+		<item value="org.eclipse.m2e.feature:2.8.0.20250224-0720"/>
+		<item value="org.eclipse.m2e.logback.feature:2.7.0.20241001-1350"/>
+		<item value="org.eclipse.mylyn.builds.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.commons.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.commons.identity.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.commons.notifications.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.commons.repositories.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.context.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.egit.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.git.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.github.feature:6.7.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.ide.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.jdt.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.jenkins.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.monitor.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.reviews.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.tasks.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.team.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.versions.feature:4.6.0.v20241229-1209"/>
+		<item value="org.eclipse.mylyn.wikitext.feature:4.6.0.v20250108-1719"/>
+		<item value="org.eclipse.oomph.p2:1.33.0.v20250302-1233"/>
+		<item value="org.eclipse.oomph.setup.core:1.34.0.v20250407-1158"/>
+		<item value="org.eclipse.oomph.setup:1.36.0.v20250407-1158"/>
+		<item value="org.eclipse.rcp:4.35.0.v20250228-0640"/>
+		<item value="org.eclipse.tm.terminal.connector.ssh.feature:12.0.0.202501171425"/>
+		<item value="org.eclipse.tm.terminal.control.feature:12.0.0.202501171425"/>
+		<item value="org.eclipse.tm.terminal.feature:12.0.0.202410081652"/>
+		<item value="org.eclipse.tm.terminal.view.feature:12.0.0.202501171425"/>
+		<item value="org.eclipse.wb.core.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.core.ui.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.doc.user.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.layout.group.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.rcp.SWT_AWT_support:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.rcp.doc.user.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.rcp.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.swing.doc.user.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.swing.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wb.swt.feature:1.19.0.202501281906"/>
+		<item value="org.eclipse.wst.xml_ui.feature:3.34.0.v202404170147"/>
+		<item value="org.eclipse.xtend.lib:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtend.sdk:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.sdk:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.ui:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.xbase.lib:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.xbase:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.xtext.ui.graph:2.38.0.v20250226-0658"/>
+		<item value="org.eclipse.xtext.xtext.ui:2.38.0.v20250226-0658"/>
+	</list>
+	<section name="NewWizardAction">
+		<item key="NewWizardSelectionPage.STORE_SELECTED_ID" value="org.eclipse.jdt.ui.wizards.JavaProjectWizard"/>
+		<list key="NewWizardSelectionPage.STORE_EXPANDED_CATEGORIES_ID">
+			<item value="org.eclipse.jdt.ui.java"/>
+		</list>
+		<section name="NewWizard.dialogBounds">
+		</section>
+	</section>
+</section>

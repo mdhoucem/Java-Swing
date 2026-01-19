@@ -1,0 +1,73 @@
+package vue;
+
+import dao.*;
+import metier.Article;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.sql.*;
+
+public class InterfaceVisualisationArticle2 extends JFrame {
+    private ArticleDAOImp articleDAO;
+    private DefaultTableModel tableModel;
+    private JTable jTable2;
+    private JScrollPane scrollPane;
+
+    public InterfaceVisualisationArticle2() {
+        setTitle("Visualisation des Articles");
+        setSize(600, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        articleDAO = new ArticleDAOImp();
+
+        // Initialiser le modèle de table
+        tableModel = new DefaultTableModel(
+            new String[]{"Code Article", "Nom", "Catégorie", "Quantité"}, 0
+        );
+
+        jTable2 = new JTable(tableModel);
+        scrollPane = new JScrollPane(jTable2);
+        add(scrollPane, BorderLayout.CENTER);
+
+        refreshTable();
+        setLocationRelativeTo(null); // Centre la fenêtre à l'écran
+    }
+
+    private void refreshTable() {
+        tableModel.setRowCount(0); 
+        List<Article> articles = articleDAO.getAll(); 
+        for (Article article : articles) {
+            Object[] rowData = {
+                article.getCodeArticle(),
+                article.getNom(),
+                article.getCodeCategorie(),
+                article.getQuantite() // ou getQte() selon ta classe Article
+            };
+            tableModel.addRow(rowData);
+        }
+    }
+
+    public boolean articleExists(int codeArticle) {
+        String query = "SELECT * FROM Article WHERE codeArticle = ?";
+        try (Connection conn = SingletonConnection.getInstance();
+             PreparedStatement statement = conn.prepareStatement(query)) {
+            statement.setInt(1, codeArticle);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next(); 
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erreur de connexion à la base de données.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    // Méthode main pour tester
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new InterfaceVisualisationArticle2().setVisible(true);
+        });
+    }
+}

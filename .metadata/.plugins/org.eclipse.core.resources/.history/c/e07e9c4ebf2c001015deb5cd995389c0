@@ -1,0 +1,207 @@
+package vue;
+import metier.*;
+import dao.*;
+import java.awt.HeadlessException;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.GroupLayout.Alignment;
+import javax.swing.GroupLayout;
+import javax.swing.LayoutStyle.ComponentPlacement;
+import java.awt.Color;
+import javax.swing.JButton;
+import java.awt.Font;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+import dao.CommandeClientDAOImp;
+
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.event.*;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+public class InterfaceCommandeClient extends JFrame {
+
+    private JTextField txtCodeCommande, txtDateCommande, txtCodeClient, txtMontant;
+    private JTable table;
+    private DefaultTableModel model;
+
+    private CommandeClientDAOImp commandeclientDAO = new CommandeClientDAOImp();
+
+    public InterfaceCommandeClient() {
+        setTitle("Gestion des Commandes Client");
+        setSize(800, 500);
+        setLayout(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JLabel lblCodeCommande = new JLabel("Code Commande:");
+        lblCodeCommande.setBounds(20, 20, 120, 25);
+        add(lblCodeCommande);
+
+        txtCodeCommande = new JTextField();
+        txtCodeCommande.setBounds(150, 20, 150, 25);
+        add(txtCodeCommande);
+
+        JLabel lblDateCommande = new JLabel("Date (yyyy-MM-dd):");
+        lblDateCommande.setBounds(20, 60, 120, 25);
+        add(lblDateCommande);
+
+        txtDateCommande = new JTextField();
+        txtDateCommande.setBounds(150, 60, 150, 25);
+        add(txtDateCommande);
+
+        JLabel lblCodeClient = new JLabel("Code Client:");
+        lblCodeClient.setBounds(20, 100, 120, 25);
+        add(lblCodeClient);
+
+        txtCodeClient = new JTextField();
+        txtCodeClient.setBounds(150, 100, 150, 25);
+        add(txtCodeClient);
+
+        JLabel lblMontant = new JLabel("Montant:");
+        lblMontant.setBounds(20, 140, 120, 25);
+        add(lblMontant);
+
+        txtMontant = new JTextField();
+        txtMontant.setBounds(150, 140, 150, 25);
+        add(txtMontant);
+
+        JButton btnAjouter = new JButton("Ajouter");
+        btnAjouter.setBounds(330, 20, 120, 30);
+        add(btnAjouter);
+
+        JButton btnModifier = new JButton("Modifier");
+        btnModifier.setBounds(330, 60, 120, 30);
+        add(btnModifier);
+
+        JButton btnSupprimer = new JButton("Supprimer");
+        btnSupprimer.setBounds(330, 100, 120, 30);
+        add(btnSupprimer);
+
+        JButton btnVider = new JButton("Vider");
+        btnVider.setBounds(330, 140, 120, 30);
+        add(btnVider);
+
+        model = new DefaultTableModel(new String[]{"Code", "Date", "Client", "Montant"}, 0);
+        table = new JTable(model);
+        JScrollPane pane = new JScrollPane(table);
+        pane.setBounds(20, 200, 740, 220);
+        add(pane);
+
+        // Chargement initial
+        loadData();
+
+        // Action : Ajouter
+        btnAjouter.addActionListener(e -> {
+            try {
+                int codeCommande = Integer.parseInt(txtCodeCommande.getText());
+                Date dateCommande = new SimpleDateFormat("yyyy-MM-dd").parse(txtDateCommande.getText());
+                int codeClient = Integer.parseInt(txtCodeClient.getText());
+                double montant = Double.parseDouble(txtMontant.getText());
+
+                CommandeClient c = new CommandeClient(codeCommande, dateCommande, codeClient, montant);
+                commandeclientDAO.add(c);
+                loadData();
+                clearFields();
+                JOptionPane.showMessageDialog(this, "Commande ajoutée.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage());
+            }
+        });
+
+        // Action : Modifier
+        btnModifier.addActionListener(e -> {
+            try {
+                int codeCommande = Integer.parseInt(txtCodeCommande.getText());
+                Date dateCommande = new SimpleDateFormat("yyyy-MM-dd").parse(txtDateCommande.getText());
+                int codeClient = Integer.parseInt(txtCodeClient.getText());
+                double montant = Double.parseDouble(txtMontant.getText());
+
+                CommandeClient c = new CommandeClient(codeCommande, dateCommande, codeClient, montant);
+                commandeclientDAO.update(c);
+                loadData();
+                clearFields();
+                JOptionPane.showMessageDialog(this, "Commande modifiée.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage());
+            }
+        });
+
+        // Action : Supprimer
+        btnSupprimer.addActionListener(e -> {
+            try {
+                int codeCommande = Integer.parseInt(txtCodeCommande.getText());
+                commandeclientDAO.delete(codeCommande);
+                loadData();
+                clearFields();
+                JOptionPane.showMessageDialog(this, "Commande supprimée.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage());
+            }
+        });
+
+        // Action : Vider
+        btnVider.addActionListener(e -> clearFields());
+
+        // Clic sur la table
+        table.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                int row = table.getSelectedRow();
+                txtCodeCommande.setText(model.getValueAt(row, 0).toString());
+                txtDateCommande.setText(model.getValueAt(row, 1).toString());
+                txtCodeClient.setText(model.getValueAt(row, 2).toString());
+                txtMontant.setText(model.getValueAt(row, 3).toString());
+            }
+        });
+
+        setVisible(true);
+    }
+
+    private void loadData() {
+        model.setRowCount(0);
+        List<CommandeClient> list = commandeclientDAO.getAll();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        for (CommandeClient c : list) {
+            model.addRow(new Object[]{
+                    c.getCodeCommande(),
+                    sdf.format(c.getDateCommande()),
+                    c.getCodeClient(),
+                    c.getMontant()
+            });
+        }
+    }
+
+    private void clearFields() {
+        txtCodeCommande.setText("");
+        txtDateCommande.setText("");
+        txtCodeClient.setText("");
+        txtMontant.setText("");
+    }
+
+    public static void main(String[] args) {
+        new InterfaceCommandeClient();
+    }
+}

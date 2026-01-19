@@ -1,0 +1,97 @@
+package vue;
+
+import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import dao.ArticleDAOImp;
+import metier.Article;
+
+public class InterfaceEntreeStock extends JFrame {
+
+    private JTextField txtCodeArticle;
+    private JTextField txtNom;
+    private JTextField txtCodeCategorie;
+    private JTextField txtQuantite;
+    private JTextField txtPrix; // 🔧 Nouveau champ pour le prix
+
+    private ArticleDAOImp articleDAO = new ArticleDAOImp();
+
+    public InterfaceEntreeStock() {
+        setTitle("Entrée en stock");
+        setLayout(null);
+        setSize(500, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JLabel lblCode = new JLabel("Code Article:");
+        lblCode.setBounds(30, 30, 120, 25);
+        add(lblCode);
+        txtCodeArticle = new JTextField();
+        txtCodeArticle.setBounds(160, 30, 200, 25);
+        add(txtCodeArticle);
+
+        JLabel lblNom = new JLabel("Nom:");
+        lblNom.setBounds(30, 70, 120, 25);
+        add(lblNom);
+        txtNom = new JTextField();
+        txtNom.setBounds(160, 70, 200, 25);
+        add(txtNom);
+
+        JLabel lblCategorie = new JLabel("Code Catégorie:");
+        lblCategorie.setBounds(30, 110, 120, 25);
+        add(lblCategorie);
+        txtCodeCategorie = new JTextField();
+        txtCodeCategorie.setBounds(160, 110, 200, 25);
+        add(txtCodeCategorie);
+
+        JLabel lblQuantite = new JLabel("Quantité:");
+        lblQuantite.setBounds(30, 150, 120, 25);
+        add(lblQuantite);
+        txtQuantite = new JTextField();
+        txtQuantite.setBounds(160, 150, 200, 25);
+        add(txtQuantite);
+
+        JLabel lblPrix = new JLabel("Prix:");
+        lblPrix.setBounds(30, 190, 120, 25);
+        add(lblPrix);
+        txtPrix = new JTextField();
+        txtPrix.setBounds(160, 190, 200, 25);
+        add(txtPrix);
+
+        JButton btnEntrer = new JButton("Entrer en stock");
+        btnEntrer.setBounds(160, 240, 160, 30);
+        add(btnEntrer);
+
+        // Action sur le bouton
+        btnEntrer.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    int codeArticle = Integer.parseInt(txtCodeArticle.getText().trim());
+                    String nom = txtNom.getText().trim();
+                    int codeCategorie = Integer.parseInt(txtCodeCategorie.getText().trim());
+                    int quantite = Integer.parseInt(txtQuantite.getText().trim());
+                    double prix = Double.parseDouble(txtPrix.getText().trim());
+
+                    Article article = new Article(codeArticle, nom, codeCategorie, quantite, prix);
+
+                    articleDAO.update(article);
+
+                    JOptionPane.showMessageDialog(null, "Stock mis à jour avec succès !");
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(null, "Veuillez saisir des valeurs valides.");
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(null, "Erreur lors de la mise à jour du stock.");
+                }
+            }
+        });
+
+        setVisible(true);
+    }
+
+    // Pour exécuter l'interface indépendamment
+    public static void main(String[] args) {
+        new InterfaceEntreeStock();
+    }
+}

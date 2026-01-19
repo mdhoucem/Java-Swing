@@ -1,0 +1,126 @@
+package vue;
+
+import java.awt.EventQueue;
+
+import javax.swing.JFrame;
+
+
+import java.sql.*;
+
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+import metier.*;
+import dao.*;
+import javax.swing.JTable;
+import java.awt.Font;
+import java.awt.Color;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.event.*;
+import java.sql.*;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class InetrfaceEntreeStock extends JFrame {
+
+    private ArticleDAO articleDAO = new ArticleDAOImp();
+
+    private JTable tableArticles;
+    private JTextField txtCodeArticle, txtQuantite;
+    private JButton btnValiderEntree;
+
+    public InetrfaceEntreeStock() {
+        setTitle("Entrée de Stock");
+        setSize(550, 450);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        initComponents();
+        refreshTableArticles();
+    }
+
+    private void initComponents() {
+        JPanel panel = new JPanel(null);
+
+        JLabel lblCodeArticle = new JLabel("Code Article:");
+        lblCodeArticle.setBounds(20, 30, 100, 30);
+        panel.add(lblCodeArticle);
+
+        JLabel lblQuantite = new JLabel("Quantité:");
+        lblQuantite.setBounds(20, 70, 100, 30);
+        panel.add(lblQuantite);
+
+        txtCodeArticle = new JTextField();
+        txtCodeArticle.setBounds(130, 30, 150, 30);
+        panel.add(txtCodeArticle);
+
+        txtQuantite = new JTextField();
+        txtQuantite.setBounds(130, 70, 150, 30);
+        panel.add(txtQuantite);
+
+        btnValiderEntree = new JButton("Valider l'entrée");
+        btnValiderEntree.setBounds(300, 50, 150, 30);
+        btnValiderEntree.addActionListener(this::validerEntree);
+        panel.add(btnValiderEntree);
+
+        tableArticles = new JTable(new DefaultTableModel(
+            new Object[][]{}, new String[]{"Code", "Nom", "Prix", "Quantité"}
+        ));
+        tableArticles.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                int row = tableArticles.getSelectedRow();
+                txtCodeArticle.setText(tableArticles.getValueAt(row, 0).toString());
+            }
+        });
+        JScrollPane scrollPane = new JScrollPane(tableArticles);
+        scrollPane.setBounds(20, 130, 500, 250);
+        panel.add(scrollPane);
+
+        getContentPane().add(panel);
+    }
+
+    private void validerEntree(ActionEvent evt) {
+        try {
+            int codeArticle = Integer.parseInt(txtCodeArticle.getText().trim());
+            int quantite = Integer.parseInt(txtQuantite.getText().trim());
+
+            Article article = articleDAO.getById(codeArticle);
+            if (article == null) {
+                JOptionPane.showMessageDialog(this, "Article introuvable.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            article.setQuantite(article.getQuantite() + quantite);
+            articleDAO.update(article);
+            JOptionPane.showMessageDialog(this, "Entrée enregistrée avec succès !");
+            refreshTableArticles();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Veuillez saisir des valeurs valides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void refreshTableArticles() {
+        try {
+            List<Article> articles = articleDAO.getAll();
+            DefaultTableModel model = (DefaultTableModel) tableArticles.getModel();
+            model.setRowCount(0);
+            for (Article a : articles) {
+                model.addRow(new Object[]{a.getCodeArticle(), a.getNom(), a.getPrix(), a.getQuantite()});
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Erreur chargement des articles : " + ex.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new InterfaceEntreeStock().setVisible(true));
+    }
+}
